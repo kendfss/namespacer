@@ -77,22 +77,26 @@ func New(opts ...Option) *NameSpacer {
 	return ns.Apply(opts...)
 }
 
-// SpacedName is deprecated, please use Space(path)
+// SpacedName is a wrapper on Space
+// Deprecated: please use Space(path)
 func SpacedName(path string) (string, error) {
 	return SpacedName2(path, DefaultFormat)
 }
 
-// SpacedName2 is deprecated, please use Space(path, must(WithFormat(...)))
+// SpacedName2 ...
+// Deprecated: please use Space(path, must(WithFormat(...)))
 func SpacedName2(path, format string) (string, error) {
 	return SpacedName3(path, format, DefaultIndex)
 }
 
-// SpacedName3 is deprecated, please use Space(path, must(WithFormat(...)), WithIndex(...))
+// SpacedName3 ...
+// Deprecated: please use Space(path, must(WithFormat(...)), WithIndex(...))
 func SpacedName3(path, format string, index uint) (string, error) {
 	return SpacedName4(path, format, index, LocalFS{})
 }
 
-// SpacedName4 is deprecated, please use Space(path, must(WithFormat(...)), WithIndex(...), WithFS(...))
+// SpacedName4 ...
+// Deprecated: please use Space(path, must(WithFormat(...)), WithIndex(...), WithFS(...))
 func SpacedName4(path, format string, index uint, fileSystem fs.FS) (string, error) {
 	fmt, err := WithFormat(format)
 	if err != nil {
@@ -101,7 +105,8 @@ func SpacedName4(path, format string, index uint, fileSystem fs.FS) (string, err
 	return New(fmt, WithIndex(index), WithFS(fileSystem)).Space(path)
 }
 
-// MustSpace is deprecated, use SpaceMust instead
+// MustSpace ...
+// Deprecated: use SpaceMust instead
 func MustSpace(path string) string {
 	return SpaceMust(path)
 }
@@ -592,4 +597,13 @@ var ErrUnrecognizedPolicy = errors.New("unrecognized error-handling policy")
 
 func errUnrecognizedPolicyFunc(policy ErrorPolicy) error {
 	return fmt.Errorf("%w: %s", ErrUnrecognizedPolicy, policy)
+}
+
+// Create spaces the given path and returns a writable [os.File] pointer to it
+func Create(path string, opts ...Option) (*os.File, error) {
+	path, err := Space(path, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return os.Create(path)
 }
