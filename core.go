@@ -353,6 +353,20 @@ func reinit() (state, width int, padder, flag rune) {
 	return
 }
 
+var allowed = map[rune]struct{}{} // cache of special cases to allow in strings
+
+// Allow enables you to extend the space of runes allowed in file paths
+// This can be help when trying to space a path that's allowed by unix but forbidden elsewhere
+// Currently, we reject:
+//   - asterisks (*)
+//   - slashes (/)
+//   - line separators (\n)
+func Allow(args ...rune) {
+	for _, arg := range args {
+		allowed[arg] = struct{}{}
+	}
+}
+
 // ValidateFormat is a strict, and reasonably opinionated, format string validator.
 // With the exception of ErrUnrecognizedPolicy, all error types exposed by this library pertain to this function.
 // Anything returning nil should never panic at runtime.
@@ -373,8 +387,19 @@ func ValidateFormat(format string) error {
 				}
 				state = stateReading
 			default:
-				if char == '/' || fs.ValidPath(string(char)) {
-					return errAt(i, errForbiddenFunc(char))
+				switch char {
+				case '/', '*', '\n':
+					_, ok := allowed[char]
+					if !ok {
+						return errAt(i, errForbiddenFunc(char))
+					}
+				default:
+					if !fs.ValidPath(string(char)) {
+						_, ok := allowed[char]
+						if !ok {
+							return errAt(i, errForbiddenFunc(char))
+						}
+					}
 				}
 			}
 		case stateReading:
